@@ -4,6 +4,10 @@ DSH Web GUI 回形针按钮插件：在输入框右侧添加一个 📎 按钮�
 
 A single 📎 paperclip button in the DSH web GUI composer: click to pick files (or drag & drop), file contents are inserted into the textarea so you can hand code/text to the agent directly.
 
+## 兼容性
+
+需要 DSH `^0.4.0-rc.2`（v0.2.7 起 `engines.dsh`、`peerDependencies`、`dshWorkshop.compatibility` 统一对齐 `0.4.0-rc.2`；`@deepseek-ai/dsh-client-runtime` 已从 DSH 移除，客户端上下文类型改用 `@deepseek-ai/cordis` 的 `Context`，React peer 放宽到 `^18.2.0 || ^19.0.0`）。
+
 ## 功能 Features
 
 - 📎 输入框右侧回形针按钮，一键选择文件

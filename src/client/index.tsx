@@ -5,7 +5,7 @@
  * their names are listed in the composer textarea.
  */
 import { createElement, useCallback, useEffect, useRef, useState } from 'react'
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 
 export const inject = ['slots', 'locale']

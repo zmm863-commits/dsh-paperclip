@@ -1,6 +1,6 @@
 {
   "name": "dsh-paperclip",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "DSH Web GUI paperclip button: a single 📎 button in the composer that opens a file picker and drops file content into the textarea.",
   "type": "module",
   "license": "MIT",
@@ -29,14 +29,15 @@
   ],
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-client-runtime": "^0.1.0-rc.6 || ^0.2.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-conversation": "^0.1.0-rc.6 || ^0.2.0-rc.1",
-    "react": "^18.2.0"
+    "@deepseek-ai/dsh-client-ui-conversation": "^0.4.0-rc.2",
+    "react": "^18.2.0 || ^19.0.0"
+  },
+  "engines": {
+    "dsh": "^0.4.0-rc.2"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-client-runtime": "^0.1.0-rc.6 || ^0.2.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-conversation": "^0.1.0-rc.6 || ^0.2.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-conversation": "^0.4.0-rc.2",
     "jsdom": "^30.0.1",
     "react": "^18.3.1",
     "tsdown": "^0.22.14",
@@ -82,7 +83,7 @@
     ],
     "compatibility": {
       "dshVersions": [
-        "0.1.0-rc.6"
+        "0.4.0-rc.2"
       ]
     },
     "capability": {
