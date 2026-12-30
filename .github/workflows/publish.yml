@@ -68,11 +68,6 @@ jobs:
             console.log('✅ 发布物自检通过: '+need.join(', '));
           "
 
-      - name: Publish (trusted publishing / OIDC)
-        run: npm publish --provenance --access public
-        env:
-          NPM_CONFIG_REGISTRY: https://registry.npmjs.org
-
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,6 +75,45 @@ jobs:
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
             && echo "release $GITHUB_REF_NAME already exists" \
             || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+
+      - name: Skip publish when the version already exists
+        id: exists
+        env:
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org
+        run: |
+          PKG=$(node -p "require('./package.json').name")
+          VER=$(node -p "require('./package.json').version")
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$PKG/$VER?cb=$RANDOM")
+          echo "registry $PKG@$VER -> HTTP $code"
+          if [ "$code" = "200" ]; then
+            echo "已经发布过，跳过 npm publish（重推同一个 tag 时不该再报红）"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish (trusted publishing / OIDC)
+        # 本仓库的发布是手工 npm publish（Terminal/本机流水线），CI 只负责建 Release。
+        # 直接跑这一步会因为没有登记 Trusted Publisher 而红，每个 tag 留一条失败记录。
+        # 需要改成 CI 发布时，在仓库 Variables 里设 PUBLISH_FROM_CI=true 即可。
+        if: vars.PUBLISH_FROM_CI == 'true' && steps.exists.outputs.skip != 'true'
+        env:
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org
+        run: |
+          # 上面那步查的是 registry 的公开读路径，它有几分钟到十几分钟的缓存延迟：
+          # 版本刚在本机手动 `npm publish` 过、紧接着推 tag，这里仍可能读到 404，
+          # 于是走进 publish 再撞 E409。手动发布与 tag 触发本来就该并存，
+          # 所以「版本已存在」在这里按成功处理，只有其它错误才让 job 红。
+          set +e
+          out=$(npm publish --provenance --access public 2>&1)
+          code=$?
+          printf '%s\n' "$out"
+          if [ "$code" -ne 0 ] && printf '%s' "$out" | grep -qiE 'previously published|cannot publish over|E409|409 Conflict'; then
+            echo "::notice title=版本已存在::这个版本已由其它通道发布，跳过 npm publish"
+            exit 0
+          fi
+          exit "$code"
+
 
       - name: Verify on registry (long window, warn-only on timeout)
         run: |
